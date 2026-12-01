@@ -20,7 +20,7 @@
      silience in the group conversation for a specified length of time
      and provides agent with suggestions on whether to break the
      silence
-  4. `[turn.j2](_shared/turn.j2)` - suggestions for agent on whether
+  4. [`turn.j2`](_shared/turn.j2)` - suggestions for agent on whether
      and how to create a turn and how to structure the message
      including possible actions
 
