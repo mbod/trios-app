@@ -56,6 +56,8 @@ class AgentSettings(BaseModel):
     defer: bool = True                               # decide_then_act only: stay quiet if someone else is better placed
     interrupt: Literal["send_anyway", "cancel"] = "send_anyway"    # what to do if a new message comes as agent is composing one
     memory: Literal["full", "none"] = "full"
+
+    perception: Literal["raw", "image", "self_description"] = "raw"
     
     # Messages
     max_words: int | None = None            # sent to model to restrict output
