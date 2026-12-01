@@ -4,9 +4,9 @@
 <table>
   <tbody>
      <tr>
-	    <td><img src="stimui/animal_tangrams/set1/A.png"/></td>
-	    <td><img src="stimui/animal_tangrams/set1/B.png"/></td>
-	    <td><img src="stimui/animal_tangrams/set1/C.png"/></td>		
+	    <td><img src="stimuli/animal_tangrams/set1/A.png"/></td>
+	    <td><img src="stimuli/animal_tangrams/set1/B.png"/></td>
+	    <td><img src="stimuli/animal_tangrams/set1/C.png"/></td>		
 	 </tr>
  </tbody>
 </table>
