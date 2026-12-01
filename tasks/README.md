@@ -1,5 +1,5 @@
 
-## Tasks
+# Tasks
 
 * Each task type has a folder in the `task` folder with:
   1. Task type specification file (`task.yaml`) that provides details
