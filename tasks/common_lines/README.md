@@ -1,5 +1,8 @@
 # Common Lines Task
 
+* Shared items arranged in grids with two common lines (orderings)
+  shared by all three stimuli in a set
+* Shared lines can be: 1. horizontal, 2. vertical or 3. diagonal
 
 <table>
   <tbody>
@@ -10,6 +13,12 @@
 	 </tr>
  </tbody>
 </table>
+
+* Here the two shared lines are:
+  1. TLBR diagonal (camel - bear - sea lion)
+  2. Second column (kangaroo - bear - dog)
+  
+  
 
 ### System Prompt
 
