@@ -4,7 +4,7 @@
 <table>
   <tbody>
      <tr>
-	    <td><img src="stimuli/animal_tangrams/set1/A.png"/></td>
+	    <td><img src="stimuli/animal_tangrams/set1/A.png" width="200px"/></td>
 	    <td><img src="stimuli/animal_tangrams/set1/B.png"/></td>
 	    <td><img src="stimuli/animal_tangrams/set1/C.png"/></td>		
 	 </tr>
