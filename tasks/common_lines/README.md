@@ -19,21 +19,23 @@
   2. Second column (kangaroo - bear - dog)
   
   
+  
+-----
 
 ### System Prompt
+
+* Task instructions and example provided to both human and LLM participants:
 
 
 ```
 You are a member of a group of 3 people working on a task together.
-You are Participant A.
+You are Participant <A|B|C>
 
 In each round each of you has an image with 9 items arranged in a 3x3 grid.
 
 1 2 3
 4 5 6
 7 8 9
-
-
 
 You all have the same 9 items but arranged differently.
 However, there are two sequences of 3 items that are ordered
