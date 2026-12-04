@@ -102,9 +102,9 @@ before each question you are asked.
    <table>
 	   <tbody>
 		<tr>
-			<td><img src="stimuli/simple_text/set2/A.svg" width="300px"/></td>
-			<td><img src="stimuli/simple_text/set2/B.svg" width="300px"/></td>
-			<td><img src="stimuli/simple_text/set2/C.svg" width="300px"/></td>		
+			<td><img src="stimuli/simple_text/set2/A.svg" width="100px"/></td>
+			<td><img src="stimuli/simple_text/set2/B.svg" width="100px"/></td>
+			<td><img src="stimuli/simple_text/set2/C.svg" width="100px"/></td>		
 		</tr>
 	   </tbody>
 	</table>
