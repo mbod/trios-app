@@ -105,9 +105,9 @@ before each question you are asked.
 	   <table >
 	    	<tbody>
 		    	<tr>
-			    	<td style="background-color: white"><img src="stimuli/simple_text/set1/A.svg" width="130px"/></td>
-				    <td style="background-color: white"><img src="stimuli/simple_text/set1/B.svg" width="130px"/></td>
-				    <td style="background-color: white"><img src="stimuli/simple_text/set1/C.svg" width="130px"/></td>		
+			    	<td><img src="stimuli/simple_text/set1/A.png" width="130px"/></td>
+				    <td><img src="stimuli/simple_text/set1/B.png" width="130px"/></td>
+				    <td><img src="stimuli/simple_text/set1/C.png" width="130px"/></td>		
 			     </tr>
             </tbody>
 	   </table>
