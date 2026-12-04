@@ -102,7 +102,7 @@ before each question you are asked.
    
    - Examples:
      - **characters** in this set (common lines: `row2` and `col2`
-	   <table>
+	   <table style="background-color: white">
 	    	<tbody>
 		    	<tr>
 			    	<td><img src="stimuli/simple_text/set1/A.svg" width="130px"/></td>
