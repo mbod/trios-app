@@ -89,3 +89,25 @@ Each round you have a new picture. The current round's picture is shown just
 before each question you are asked.
 
 ```
+
+
+---
+
+### Stimuli
+
+1. [Simple Text](stimuli/simple_text)
+
+   - These stimuli use text based characters (letters, symbols, emojis) and ASCII art like representations
+   
+   <table>
+	   <tbody>
+		<tr>
+			<td><img src="stimuli/simple_text/set2/A.svg" width="300px"/></td>
+			<td><img src="stimuli/simple_text/set2/B.svg" width="300px"/></td>
+			<td><img src="stimuli/simple_text/set2/C.svg" width="300px"/></td>		
+		</tr>
+	   </tbody>
+	</table>
+
+2. [Animal Tangrams](stimuli/animal_tangrams)
+

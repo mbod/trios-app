@@ -16,7 +16,7 @@ rules:
   proposals: single
   on_wall: stay
   lives: 3
-  extra_moves: 4
+  extra_moves: 10
   wall_reveal: none
 variants:
   majority:  {decide: majority}
