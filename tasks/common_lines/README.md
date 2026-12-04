@@ -101,7 +101,7 @@ before each question you are asked.
    
    
    - Examples:
-     - **characters** in this set (common lines: `row2` and `col2`
+     - **characters** in this set (common lines: `col1` and `row3`
 	   <table >
 	    	<tbody>
 		    	<tr>
