@@ -102,12 +102,12 @@ before each question you are asked.
    
    - Examples:
      - **characters** in this set (common lines: `row2` and `col2`
-	   <table style="background-color: white">
+	   <table >
 	    	<tbody>
 		    	<tr>
-			    	<td><img src="stimuli/simple_text/set1/A.svg" width="130px"/></td>
-				    <td><img src="stimuli/simple_text/set1/B.svg" width="130px"/></td>
-				    <td><img src="stimuli/simple_text/set1/C.svg" width="130px"/></td>		
+			    	<td style="background-color: white"><img src="stimuli/simple_text/set1/A.svg" width="130px"/></td>
+				    <td style="background-color: white"><img src="stimuli/simple_text/set1/B.svg" width="130px"/></td>
+				    <td style="background-color: white"><img src="stimuli/simple_text/set1/C.svg" width="130px"/></td>		
 			     </tr>
             </tbody>
 	   </table>
