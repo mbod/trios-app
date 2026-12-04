@@ -99,16 +99,28 @@ before each question you are asked.
 
    - These stimuli use text based characters (letters, symbols, emojis) and ASCII art like representations
    
-   - For example, emojis in this set (common lines: `row2` and `col2`
-	 <table>
-		<tbody>
-			<tr>
-				<td><img src="stimuli/simple_text/set2/A.svg" width="100px"/></td>
-				<td><img src="stimuli/simple_text/set2/B.svg" width="100px"/></td>
-				<td><img src="stimuli/simple_text/set2/C.svg" width="100px"/></td>		
-			</tr>
-        </tbody>
-	</table>
+   
+   - Examples:
+     - **characters** in this set (common lines: `row2` and `col2`
+	   <table>
+	    	<tbody>
+		    	<tr>
+			    	<td><img src="stimuli/simple_text/set1/A.svg" width="130px"/></td>
+				    <td><img src="stimuli/simple_text/set1/B.svg" width="130px"/></td>
+				    <td><img src="stimuli/simple_text/set1/C.svg" width="130px"/></td>		
+			     </tr>
+            </tbody>
+	   </table>
+     - **emojis** in this set (common lines: `row2` and `col2`
+	   <table>
+	    	<tbody>
+		    	<tr>
+			    	<td><img src="stimuli/simple_text/set2/A.svg" width="130px"/></td>
+				    <td><img src="stimuli/simple_text/set2/B.svg" width="130px"/></td>
+				    <td><img src="stimuli/simple_text/set2/C.svg" width="130px"/></td>		
+			     </tr>
+            </tbody>
+	   </table>
 
 2. [Animal Tangrams](stimuli/animal_tangrams)
 
