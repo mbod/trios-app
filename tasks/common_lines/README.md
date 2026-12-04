@@ -7,9 +7,9 @@
 <table>
   <tbody>
      <tr>
-	    <td><img src="stimuli/animal_tangrams/set1/A.png" width="300px"/></td>
-	    <td><img src="stimuli/animal_tangrams/set1/B.png" width="300px"/></td>
-	    <td><img src="stimuli/animal_tangrams/set1/C.png" width="300px"/></td>		
+	    <td><img src="stimuli/animal_tangrams/set1/A.png" width="200px"/></td>
+	    <td><img src="stimuli/animal_tangrams/set1/B.png" width="200px"/></td>
+	    <td><img src="stimuli/animal_tangrams/set1/C.png" width="200px"/></td>		
 	 </tr>
  </tbody>
 </table>
