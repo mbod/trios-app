@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <g>
+    <text xml:space="preserve" font-family="Courier New, Liberation Mono, monospace" font-size="43.94" fill="#202020">
+      <tspan x="55.00" y="126.62">     |\
+      </tspan>
+      <tspan x="55.00" y="160.89">     | \
+      </tspan>
+      <tspan x="55.00" y="195.17">    /|  \
+      </tspan>
+      <tspan x="55.00" y="229.44">   /_|___\
+      </tspan>
+      <tspan x="55.00" y="263.71">  ___|_____
+      </tspan>
+      <tspan x="55.00" y="297.98">  \_______/
+      </tspan>
+    </text>
+  </g>
+</svg>

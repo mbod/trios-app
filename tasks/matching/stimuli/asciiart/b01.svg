@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <g>
+    <text xml:space="preserve" font-family="Courier New, Liberation Mono, monospace" font-size="37.18" fill="#202020">
+      <tspan x="55.00" y="123.41">    .---.
+      </tspan>
+      <tspan x="55.00" y="152.41">  .'     '.
+      </tspan>
+      <tspan x="55.00" y="181.41"> /         \
+      </tspan>
+      <tspan x="55.00" y="210.41">/___/ \___\_\
+      </tspan>
+      <tspan x="55.00" y="239.41">     |
+      </tspan>
+      <tspan x="55.00" y="268.41">     |  _
+      </tspan>
+      <tspan x="55.00" y="297.41">     \_/
+      </tspan>
+    </text>
+  </g>
+</svg>
