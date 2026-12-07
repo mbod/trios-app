@@ -50,10 +50,13 @@ class AgentSettings(BaseModel):
 
 
     # Behavior (strategies.py has details of turn taking strategies)
-    turn_taking: str = "decide_then_act"
-    interrupt: Literal["send_anyway", "cancel"] = "send_anyway"
+    turn_taking: str = "act_only"
+    speak_when: list[Literal["asked", "new_info", "unsure", "want_to_act", "done"]] = \
+        ["asked", "new_info", "done"]                # decide_then_act only: reasons to take a turn
+    defer: bool = True                               # decide_then_act only: stay quiet if someone else is better placed
+    interrupt: Literal["send_anyway", "cancel"] = "send_anyway"    # what to do if a new message comes as agent is composing one
     memory: Literal["full", "none"] = "full"
-    
+
     perception: Literal["raw", "image", "self_description"] = "raw"
     
     # Messages
@@ -99,6 +102,29 @@ class Condition(BaseModel):
         return settings
 
 
+def describe_condition(c: Condition) -> str:
+    """
+    Describe a condition from a condition YAML
+    """
+    lines = []
+    for p, s in c.participants.items():
+        if s == "human":
+            lines.append(f"{p}: human")
+            continue
+        bits = [s.model, f"perception {s.perception}", f"turn_taking {s.turn_taking}"]
+        if s.max_words:
+            bits.append(f"max {s.max_words} words")
+        if s.typing_wpm:
+            bits.append(f"typing {s.typing_wpm[0]:g}-{s.typing_wpm[1]:g} wpm")
+        lines.append(f"{p}: " + ", ".join(bits))
+
+    if c.rules:
+        lines.append(f"rules {c.rules} (move these to a task variant)")
+
+    return "\n".join(lines)
+            
+
+    
 def load_condition(name: str) -> Condition:
     if not NAME_PATTERN.match(name):
         raise ValueError(f"invalid condition name '{name}'")

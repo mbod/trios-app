@@ -3,7 +3,12 @@
      width="300"
      height="300"
      
->
+     >
+  <style>
+    text {
+      font-family: Courier New, Liberation Mono, monospace
+    }
+  </style>
 <g transform="translate(50 50)">
 
 <text y="0" x="0" font-size="50">x</text>

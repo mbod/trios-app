@@ -29,9 +29,10 @@ import requests
 from pathlib import Path
 from pydantic import ValidationError
 
-from config import NAME_PATTERN, list_conditions
-from tasks import TASK_DIR
+from config import NAME_PATTERN, list_conditions, load_condition, describe_condition
+from tasks import TASK_DIR, task_catalogue
 from session import SESSIONS, Session
+from commands import split_message
 
 _ = load_dotenv()
 
@@ -114,17 +115,19 @@ def chatroom(room_id):
     if not ROOM_PATTERN.match(room_id):
         return "Invalid room_id", 400
     
-    session.clear()
+    session.pop("user_id", None)
     session['room'] = room_id
 
     user_id = request.args.get('user_id')
 
     participants = [user_id] if user_id else ['A','B','C']
-    
+
+    is_experimenter = bool(flask_session.get('admin')) and not request.args.get('user_id')
     
     return render_template('chatroom.html',
                            room=room_id,
                            participants=participants,
+                           experimenter=is_experimenter
                           )
 
 
@@ -157,6 +160,7 @@ def create_session(room_id: str, params) -> tuple[dict, int]:
                               params.get("condition",""),
                               params.get("task",""),
                               params.get("stimuli", ""),
+                              params.get("variant", ""),
                               overrides, meta)
         except (ValueError, ValidationError, FileNotFoundError) as e:
             return {"error": str(e)}, 400
@@ -333,6 +337,7 @@ def admin_sessions():
                            sessions = list(SESSIONS.values()))
 
 
+
 @app.route("/admin/start", methods=["GET", "POST"])
 @admin_required
 def admin_start():
@@ -343,8 +348,14 @@ def admin_start():
             flash(f"Started {result['session_id']}")
             return redirect(url_for("admin_sessions"))
         error = result["error"]
+    conditions = {}
+    for name in list_conditions():
+        try:
+            conditions[name] = describe_condition(load_condition(name))
+        except Exception as e:
+            conditions[name] = f"error: {e}"
     return render_template("admin/start.html", error=error, form=request.form,
-                           conditions=list_conditions())
+                           conditions=conditions, catalogue=task_catalogue())
 
 
 @app.post("/admin/end_round/<room_id>")
@@ -392,9 +403,12 @@ def handle_connect(auth):
 
     else:
         user_id = auth.get('user_id')
-        identity = {'id': user_id or f'observer-{sid[:6]}',
-                    'room': auth.get('room') or session.get('room'),
-                    'kind': 'human' if user_id else 'observer'}
+        if user_id:
+            identity = {'id': user_id, 'room': auth.get('room'), 'kind': 'human'}
+        elif flask_session.get('admin'):
+            identity = {'id': 'Experimenter', 'room': auth.get('room'), 'kind': 'experimenter'}
+        else:
+            identity = {'id': f'observer-{sid[:6]}', 'room': auth.get('room'), 'kind': 'observer'}
 
     room = identity["room"]
 
@@ -433,50 +447,46 @@ def handle_disconnect(reason=None):
 
 @socketio.on('message')
 def handle_message(payload):
-
     client = connected_clients.get(request.sid)
-
-    if not client:
+    if not client or client['kind'] == 'observer':
         return
-
     payload = payload or {}
-    text = str(payload.get('message','')).strip()
-    
-    session = SESSIONS.get(client["room"])
-    if session and not session.round_open():
-        event_log.record(client["room"], "message_rejected", sender=client["id"],
-                         kind=client["kind"], payload={"message": text, "reason": "between_rounds"})
-        emit("message_rejected", {"error": "The next round hasn't started yet"})
-        return
-    
-
-
+    text = str(payload.get('message', '')).strip()
     if not text:
         return
 
+    session = SESSIONS.get(client['room'])
+    if session and not session.round_open():
+        event_log.record(client['room'], "message_rejected", sender=client['id'],
+                         kind=client['kind'], payload={"message": text, "reason": "between_rounds"})
+        emit("message_rejected", {"error": "The next round hasn't started yet"})
+        return
 
-    logged = {'message': text, "turn_id": payload.get("turn_id")}
-    context_seq = payload.get('context_seq')
+    # if message from human or agent parse any commands into data structure
+    acting = session is not None and client['kind'] in ('human', 'agent')
+    segments = (split_message(text, session.command_words(), session.takes) if acting else [{"text": text}])
+    commands = [s["text"].strip() for s in segments if s.get("cmd")]
+    talk = "".join(s["text"] for s in segments if not s.get("cmd")).strip()
 
-    if isinstance(context_seq, int):
-        logged['context_seq'] = context_seq
+    logged = {'message': text, 'segments': segments, 'turn_id': payload.get('turn_id')}
+    if isinstance(payload.get('context_seq'), int):
+        logged['context_seq'] = payload['context_seq']
 
-    
-    # message
-    sender = client['id']
-    event = event_log.record(client['room'], 'message',
-                             sender=sender,
-                             kind=client['kind'],
-                             payload=logged)
-    
+    event = event_log.record(client['room'], 'message', sender=client['id'],
+                             kind=client['kind'], payload=logged)
 
-    if (session := SESSIONS.get(client['room'])):
+    if session and talk and client['kind'] != 'experimenter':
         session.on_message()
-    
-    emit('message', { 'from': sender, 'message': text,
-                      'seq': event['seq'], 'ts': event['ts']},
-         to=client['room'])
 
+    emit('message', {'from': client['id'], 'message': text, 'segments': segments,
+                     'seq': event['seq'], 'ts': event['ts']}, to=client['room'])
+
+    # emit commands from parsed text data structure
+    for command in commands:
+        session.on_command(client['id'], client['kind'], command, msg_seq=event['seq'])
+                   
+
+        
 @socketio.on('typing')
 def handle_type(payload):
     '''

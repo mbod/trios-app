@@ -21,12 +21,12 @@ from importlib import metadata
 import subprocess
 from pathlib import Path
 import requests
-
+import difflib
 import hashlib
 
 from engine import ENGINES
 from config import load_condition
-from tasks import Rules, Task
+from tasks import Rules, Task, unused_rules
 
 
 LOG = logging.getLogger(__name__)
@@ -50,7 +50,7 @@ TASK_DIR = Path(__file__).resolve().parent / "tasks"
 class Session:
 
     def __init__(self, socketio, event_log, clients, room, session_id,
-                 condition_name, task_name, stimuli_name, overrides, meta):
+                 condition_name, task_name, stimuli_name, variant, overrides, meta):
 
         self.socketio = socketio
         self.log = event_log
@@ -64,10 +64,23 @@ class Session:
         self.stimuli_name = stimuli_name
         self.stimuli = self.task.stimuli(stimuli_name)
 
-        self.rules = Rules(**{**self.task.defn.rules.model_dump(),
+        defn = self.task.defn
+        if variant and variant not in defn.variants:
+            raise ValueError(f"task {defn.name} has no variant '{variant}'; "
+                             f"choose from {sorted(defn.variants) or 'none'}")
+        self.variant = variant or None
+        self.overrides = overrides
+        self.rule_warnings = []
+        if self.condition.rules:
+            self.rule_warnings.append(
+                f"condition {self.condition.name} sets rules {sorted(self.condition.rules)}; "
+                "move them to a task variant")
+        if bad := unused_rules(defn.engine, {**self.condition.rules, **overrides}):
+            self.rule_warnings.append(f"rules {bad} don't apply to the {defn.engine} engine")
+        self.rules = Rules(**{**defn.rules.model_dump(),
+                              **defn.variants.get(variant, {}),
                               **self.condition.rules,
-                              **overrides})
-
+                              **overrides})            
 
         self.engine = ENGINES[self.task.defn.engine](self.task, stimuli_name, self.stimuli, self.rules)
         seed = self.condition.seed
@@ -140,7 +153,10 @@ class Session:
                             "rounds": len(self.order),
                             "answer_format": self.task.defn.answer.model_dump() if self.task.defn.answer else None,
                             "participants": list(self.condition.participants),
-                            "code": code_version()
+                            "code": code_version(),
+                            "variant": self.variant,
+                            "overrides": self.overrides,
+                            "rule_warnings": self.rule_warnings
                            }, to=self.room)
 
         self.socketio.start_background_task(self._run)
@@ -343,18 +359,65 @@ class Session:
         return None
 
 
+    def _send_to(self, participant: str, event: str, payload: dict):
+        """To one participant, plus observers and the experimenter."""
+        for sid, c in list(self.clients.items()):
+            if c["room"] == self.room and (c["id"] == participant
+                                           or c["kind"] in ("observer", "experimenter")):
+                self.socketio.emit(event, payload, to=sid)
+
     def _send_view(self, participant: str, view: dict):
-        """
-        A participant's private view: to them and to observers only
-        """
-        if not view:
+        if view:
+            self._send_to(participant, "task_view", view)
+
+
+    def on_command(self, participant: str, kind: str, text: str, msg_seq=None):
+        """A typed command (a chat line starting with '/')."""
+        words = text.lstrip("/").lower().split()
+        if not words:
+            return
+        word, args = words[0], words[1:]
+
+        if word in ("done", "undone"):
+            error = self.on_status(participant, kind, word == "done", None)
+            self._send_to(participant, "command_feedback", {
+                "participant": participant, "ok": not error,
+                "text": error or ("You signalled done." if word == "done" else "Done withdrawn.")})
             return
 
-        for sid, c in list(self.clients.items()):
-            if c["room"] == self.room and (c["id"] == participant or c["kind"] == "observer"):
-                self.socketio.emit("task_view", view, to=sid)
-                
-                                                
+        cmd = self.engine.resolve(word)
+        notice, feedback, ok = None, None, False
+        with self.lock:
+            if self.round_no is None:
+                feedback = "no round in progress"
+            elif participant not in self.status:
+                feedback = "only participants can use commands"
+            elif word == "help":
+                feedback, ok = self.engine.HELP or "This task has no commands.", True
+            elif cmd is None:
+                close = difflib.get_close_matches(word, self.engine.command_words() + ["help", "done"], n=1)
+                feedback = f"Didn't understand '{text}'." + (f" Did you mean /{close[0]}?" if close else
+                                                             " Type /help for the list.")
+            else:
+                try:
+                    result = self.engine.command(participant, cmd, args)
+                    ok = True
+                    feedback, notice = result.get("feedback"), result.get("notice")
+                except ValueError as e:
+                    feedback = str(e)
+            views = {p: self.engine.view(p) for p in self.condition.participants} if ok else {}
+
+        self.log.record(self.room, "command", sender=participant, kind=kind,
+                        payload={"text": text, "command": cmd, "args": args,
+                                 "ok": ok, "feedback": feedback, "msg_seq": msg_seq})
+        if feedback:
+            self._send_to(participant, "command_feedback",
+                          {"participant": participant, "ok": ok, "text": feedback})
+        if notice:
+            self.log.record(self.room, "notice", payload={"text": notice})
+            self.socketio.emit("notice", {"text": notice}, to=self.room)
+        for p, v in views.items():
+            self._send_view(p, v)            
             
     # --- agents -----------------------
 
@@ -520,12 +583,26 @@ class Session:
                     None if self.rules.time_limit is None else
                     max(0, round(self.rules.time_limit - (time.monotonic() - self.round_started_at))))
 
-                if participant:
+                if participant in self.condition.participants:
                     state["view"] = self.engine.view(participant)
+                else:
+                    state["view"] = {p: v for p in self.condition.participants
+                                        if (v := self.engine.view(p))}
                 
         return state
-     
-    
+
+    def command_words(self) -> set[str]:
+        return set(self.engine.command_words()) | {"help", "done", "undone"}
+
+    def takes(self, verb: str, word: str) -> bool:
+        """
+        Check whether `verb` command expected to have argument
+        e.g. /go right where right is the arg
+
+        Specific to task engine
+        """
+        cmd = self.engine.resolve(verb)
+        return cmd is not None and self.engine.takes_arg(cmd, word)
 
     def _check_answer(self, answer) -> str | None:
         spec = self.task.defn.answer
