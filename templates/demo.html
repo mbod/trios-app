@@ -1,0 +1,32 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  .demo { max-width: 46em; margin: 40px auto; color: #eee; font-family: system-ui, sans-serif; }
+  .demo h1 { margin-bottom: 4px; }
+  .demo .card { display: block; border: 1px solid #444; border-radius: 10px; padding: 16px 20px;
+                margin: 14px 0; color: #eee; text-decoration: none; background: #1e1e1e; }
+  .demo .card:hover { border-color: #8ab4f8; }
+  .demo .card h2 { margin: 0 0 6px; font-size: 20px; color: #8ab4f8; }
+  .demo .card p { margin: 0; color: #bbb; }
+</style>
+<div class="demo">
+  <h1>Trios: collaboration in groups of three</h1>
+  <p>Open each task when the presenter asks.</p>
+
+  <a class="card" href="{{ url_for('join', prefix='humans') }}" target="_blank">
+    <h2>Task 1 · Common lines, all humans</h2>
+    <p>You'll be put in a group of three with other people here.</p>
+  </a>
+
+  <a class="card" href="{{ url_for('chatroom', room_id='llm-demo') }}" target="_blank">
+    <h2>Task 2 · Common lines, three AI agents</h2>
+    <p>Watch three language-model agents do the same task.</p>
+  </a>
+
+  <a class="card" href="{{ url_for('join', prefix='hybrid') }}" target="_blank">
+    <h2>Task 3 · Common lines, you and two AI agents</h2>
+    <p>Your own group: you plus two agents.</p>
+  </a>
+</div>
+{% endblock %}
