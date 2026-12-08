@@ -105,6 +105,9 @@ class Session:
         self.messages_this_round = 0
         self.end_round_requested = None
         self.end_session_requested = False
+        self.state = "waiting"                # sessions created in 'waiting' -> 'running' once conditions met (e.g. all participants joined)
+
+        self.claims = {}                      # seats in a session - added for demo 12/8/26 
 
     # --- setting up -----------
 
@@ -131,11 +134,17 @@ class Session:
 
 
     def start(self):
+
+        # session has began so move state from "waiting" to "running"
+        self.state = "running"
+        
         event = self.log.start_session(self.room, self.id, {
             **self.meta,
             "condition": self.condition.model_dump(),
             "task": self.task.defn.name,
             "stimuli": self.stimuli_name,
+            "variant": self.variant,
+            "overrides": self.overrides,
             "rules": self.rules.model_dump(),
             "round_order": self.order,
             "packages": {name: _version(name) for name in KEY_PACKAGES},
@@ -163,6 +172,12 @@ class Session:
 
         return event
 
+
+    def announce_waiting(self):
+        missing = self.missing_humans()
+        humans = self.condition.human_ids
+        self.socketio.emit("waiting", {"present": len(humans) - len(missing),
+                                       "needed": len(humans)}, to=self.room)
 
     # --- running --------------------------
 
@@ -588,6 +603,15 @@ class Session:
                 else:
                     state["view"] = {p: v for p in self.condition.participants
                                         if (v := self.engine.view(p))}
+
+            if self.state == "waiting":
+                missing = self.missing_humans()
+                state['waiting'] = {"present": len(self.condition.human_ids) - len(missing),
+                                    "needed": len(self.condition.human_ids)}
+
+            if participant in self.condition.participants and "instructions" in self.task.prompts:
+                state["instructions"] = self.task.render(
+                    "instructions", **self.task.prompt_context(self.stimuli_name, participant))
                 
         return state
 

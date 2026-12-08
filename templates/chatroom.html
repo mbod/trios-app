@@ -64,6 +64,18 @@
 
   .message .cmd { font-family: monospace; font-weight: 600; background: rgba(0,0,0,0.22);
                   padding: 0 4px; border-radius: 3px; }
+
+
+  #intro { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.85);
+           display: flex; justify-content: center; align-items: flex-start;
+           overflow-y: auto; padding: 40px 16px; }
+  #intro[hidden] { display: none; }
+  #intro-box { background: #1e1e1e; color: #eee; width: 100%; max-width: 46em;
+               padding: 20px 28px; border: 1px solid #444; border-radius: 10px; }
+  #intro-text { white-space: pre-wrap; font-size: 15px; line-height: 1.5; font-family: monospace }
+  #intro-status { margin-top: 16px; font-weight: bold; color: #a5d6a7; }
+  #intro-close { margin-top: 14px; padding: 8px 18px; }
+
   
 </style>
 
@@ -71,10 +83,25 @@
   <div id="home-header">Room {{ room }}</div>
   <div id="round-info">Waiting for the session to start</div>
   <div id="time-left"></div>
+  {% if participants|length==1 %}<button id="show-instructions" type="button" hidden>Instructions</button>{% endif %}
   <div id="status-indicators"></div>
 </div>
 
 <div id="notice" aria-live="polite"></div>
+
+
+{% if participants|length==1 %}
+<div id="intro" hidden>
+  <div id="intro-box">
+    <h2>Instructions</h2>
+    <div id="intro-text"></div>
+    <div id="intro-status"></div>
+    <button id="intro-close" type="button" hidden>Back to the task</button>
+  </div>
+</div>
+{% endif %}
+    
+
 
 <div id="room-container">
 
@@ -100,6 +127,7 @@
 
     {% if participants|length==1 %}
 
+    
     <div id="task-board" hidden></div>
 
     <div id="done-panel" hidden>
@@ -119,14 +147,15 @@
     </div>
     {% endif %}
 
-    <!-- admin experimenter view -->
+    
+    <!-- admin experimenter view 
     {% if participants|length != 1 and experimenter %}
     <div id="message-box">
       <textarea id="exp-input" rows="2" placeholder="Message as Experimenter"></textarea>
       <button type="button" id="exp-send">Send</button>
     </div>
     {% endif %}
-
+    -->
 
   </div>
 
@@ -498,9 +527,11 @@
       }
 
       socketio.on('task_view', v => { if (v && v.participant) { obsViews[v.participant] = v; renderObserver(); } });
+
       socketio.on('session_state', s => {
         if (s.views) { Object.assign(obsViews, s.views); renderObserver(); }
       });
+
       socketio.on('round_end', clearObserver);
 
       const expSend = document.getElementById('exp-send');
@@ -742,6 +773,24 @@
 	  if (el) el.textContent = text;
       }
 
+
+      function showIntro(open, closable) {
+          const o = document.getElementById('intro');
+          if (!o) return;
+          o.hidden = !open;
+          document.getElementById('intro-close').hidden = !closable;
+      }
+
+      function showWaiting(w) {
+          const text = `Waiting for others to join: ${w.present} of ${w.needed} here`;
+          setText('round-info', text);
+          setText('intro-status', text);
+      }
+
+      document.getElementById('show-instructions')?.addEventListener('click', () => showIntro(true, true));
+      document.getElementById('intro-close')?.addEventListener('click', () => showIntro(false, false));      
+
+      
       function notice(text) {
 	  setText('notice', text);
       }
@@ -806,18 +855,36 @@
 
           setChatOpen(s.round !== null && s.round !== undefined, "Waiting for the round to start...");
 
+          // show instructions for human participants	 
+          if (isParticipant && s.instructions) {
+              setText('intro-text', s.instructions);
+              document.getElementById('show-instructions').hidden = false;
+              showIntro(Boolean(s.waiting), !s.waiting);
+          }
+
+	  
 	  answerFormat = s.answer_format;
 	  if (s.round != null) {
 	      enterRound(s.round, s.rounds, s.materials, s.status, s.seconds_left);
 	      if (isParticipant && s.view) renderTask(s.view);
+	  } else if (s.waiting) {
+	      showWaiting(s.waiting);
 	  } else {
 	      setText('round-info', 'Waiting for the next round');
 	  }
 
+	  
 
       });
 
+      socketio.on('waiting', showWaiting);
+      
       socketio.on('round_start', (data) => {
+
+	  // hide instructions if visible
+	  showIntro(false, false);
+	  setText('intro-status', '');
+	  
 	  if (data.clear_chat) document.getElementById('messages').replaceChildren();
 	  addDivider(`Round ${data.round} of ${data.of}`);
 	  const statuses = Object.fromEntries(data.participants.map(p => [p, false]));

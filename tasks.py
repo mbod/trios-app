@@ -21,7 +21,8 @@ DEFAULT_PROMPTS = {
     "turn": "turn.j2",
     "silence": "silence.j2",
     "describe": "describe.j2",
-    "reflect": "reflect.j2"
+    "reflect": "reflect.j2",
+    "instructions": "instructions.j2"
 }
 
 REQUIRED_PROMPTS = {"system", "decide", "turn", "silence"}

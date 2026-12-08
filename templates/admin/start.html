@@ -19,6 +19,8 @@
                   padding: 8px 12px; border-radius: 6px; margin-bottom: 16px; }
   .admin button { grid-column: 2; justify-self: start; padding: 8px 22px; border: 0;
                   border-radius: 6px; background: #2f6fd1; color: #fff; font-size: 15px; cursor: pointer; }
+
+  .admin input.checkbox { width: 20px }
 </style>
 
 <div class="admin">
@@ -69,6 +71,9 @@
     <label for="notes">Notes</label>
     <input id="notes" name="notes" value="{{ form.get('notes', '') }}">
 
+    <label for="wait">Wait for people</label>
+    <input class="checkbox" id="wait" name="wait" type="checkbox" value="1" {% if form.get('wait') %}checked{% endif %}>
+    
     <button>Start</button>
   </form>
 </div>

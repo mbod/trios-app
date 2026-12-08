@@ -1,0 +1,17 @@
+description: Hybrid 1 human 2 LLMs (same = gemini) for demo
+participants:
+   A:
+      model: google_genai:gemini-3.5-flash-lite
+      max_words: 12
+      cooldown_after_reply: [2,5]
+      typing_wpm: [40,50]
+      perception: raw
+
+   B:
+      model: google_genai:gemini-3.5-flash-lite            
+      max_words: 12
+      cooldown_after_reply: [2,5]
+      typing_wpm: [40,50]
+      perception: raw
+      
+   C: human

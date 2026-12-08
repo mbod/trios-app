@@ -7,6 +7,8 @@
 #
 
 import os
+import time
+import secrets
 import re
 import hmac
 import threading
@@ -59,6 +61,8 @@ AGENT_MANAGER_URL = os.environ.get("AGENT_MANAGER_URL", "http://127.0.0.1:5556")
 
 
 START_LOCK = threading.Lock()
+JOIN_LOCK = threading.Lock()
+CLAIM_TTL_S = 60      # unused claim of seat in a session released after this time
 
 event_log = EventLog(os.environ.get('LOG_DIR', 'logs'))
 
@@ -124,6 +128,51 @@ def chatroom(room_id):
 
 
 
+@app.route('/join/<prefix>')
+def join(prefix):
+    """
+    Assign browser requesting route in a free human seat in a waiting
+    session with room <prefix>-<n>; the same browser gets the same seat
+    back on reload
+    """
+    if not ROOM_PATTERN.match(prefix):
+        abort(404)
+
+    browser = flask_session.setdefault("browser", secrets.token_hex(8))
+    joins = dict(flask_session.get("joins", {}))
+
+    with JOIN_LOCK:
+
+        if (mine := joins.get(prefix)):
+            room, seat = mine
+            s = SESSIONS.get(room)
+            if s and s.claims.get(seat, {}).get("browser") == browser:
+                return redirect(url_for("chatroom", room_id=room, user_id=seat))
+
+        now = time.monotonic()
+        rooms = sorted((r for r in SESSIONS if r.startswith(prefix + '-')),
+                       key=lambda r: (len(r), r))
+
+        # looking for seat in a waiting room
+        for room in rooms:
+            s = SESSIONS[room]
+            if s.state != "waiting":
+                continue
+            absent = set(s.missing_humans())
+            for seat in s.condition.human_ids:
+                claim = s.claims.get(seat)
+                if seat in absent and (claim is None or now - claim["at"] > CLAIM_TTL_S):
+                    s.claims[seat] = {"browser": browser, "at": now}
+                    joins[prefix] = [room, seat]
+                    flask_session["joins"] = joins
+                    return redirect(url_for("chatroom", room_id=room, user_id=seat))
+
+    return render_template("join_full.html", prefix=prefix), 503
+
+@app.route("/demo")
+def demo():
+    return render_template("demo.html")
+
 
 def create_session(room_id: str, params) -> tuple[dict, int]:
     """
@@ -157,18 +206,45 @@ def create_session(room_id: str, params) -> tuple[dict, int]:
         except (ValueError, ValidationError, FileNotFoundError) as e:
             return {"error": str(e)}, 400
 
-        if (missing := session.missing_humans()):
+        missing = session.missing_humans()
+        if missing and not params.get("wait"):
             return {"error": f"waiting for human participants: {missing}"}, 409
-
-
+        
         SESSIONS[room_id] = session
 
+    if missing:
+        session.announce_waiting()
+        return {"session_id": session_id, "waiting_for": missing}, 200
     session.start()
     return {"session_id": session_id, "round_order": session.order}, 200
 
 
+def maybe_start(room_id):
+    """
+    Start a waiting session once all its human participants have joined
+    """
+    session = SESSIONS.get(room_id)
+    if not session or session.state != "waiting":
+        return
+
+    with START_LOCK:
+        if session.state != "waiting":
+            return
+
+        if session.missing_humans():
+            ready = False
+
+        else:
+            session.state = "starting"
+            ready = True
+
+    if ready:
+        session.start()
+    else:
+        session.announce_waiting()
 
 
+# ----
 
 @app.route("/start_session/<room_id>")
 def start_session(room_id):
@@ -209,9 +285,6 @@ def add_agent(agent_id, room_id):
     if (denied := require_admin()):
         return denied    
 
-    if not isinstance(auth_check, dict):
-        return auth_check
-
 
     # Delegate spawning to the Agent Manager daemon
     try:
@@ -239,9 +312,6 @@ def stop_agent(agent_id, room_id):
     if (denied := require_admin()):
         return denied
     
-    if not isinstance(auth_check, dict):
-        return auth_check
-
     try:
         r = requests.post(
             f"{AGENT_MANAGER_URL}/stop",
@@ -264,7 +334,7 @@ def list_agents():
             timeout=3
         )
         return jsonify(r.json()), r.status_code
-    except request.exceptions.ConnectionError:
+    except requests.exceptions.ConnectionError:
         return jsonify({"error": "Agent manager service is not running on port 5556"}), 503
         
 
@@ -363,8 +433,13 @@ def admin_end_round(room_id):
 @admin_required
 def admin_end_session(room_id):
     if (s := SESSIONS.get(room_id)):
-        s.request_end_session()
-        flash(f"Ending session in {room_id}")
+        if s.state == "waiting":
+            SESSIONS.pop(room_id, None)
+            socketio.emit("session_end", {"session_id": s.id, "reason": "cancelled"})
+        else:
+            s.request_end_session()
+            flash(f"Ending session in {room_id}")
+            
     return redirect(url_for("admin_sessions"))
 
 
@@ -423,7 +498,11 @@ def handle_connect(auth):
 
     if (session := SESSIONS.get(room)):
         emit('session_state', session.public_state(identity['id']))
-    
+
+
+    if identity['kind'] == 'human':
+        maybe_start(room)
+        
 @socketio.on('disconnect')
 def handle_disconnect(reason=None):
     '''
@@ -435,7 +514,9 @@ def handle_disconnect(reason=None):
         event_log.record(client['room'], 'leave',
                          sender=client['id'],
                          kind=client['kind'])
-    
+
+        if (s := SESSIONS.get(client['room'])) and s.state == "waiting":
+            s.announce_waiting()
 
 @socketio.on('message')
 def handle_message(payload):

@@ -1,0 +1,19 @@
+description: Hybrid 1 human 2 LLMs (same = gpt) for demo
+participants:
+   A:
+      model: openai:gpt-6-luna
+      model_settings: {reasoning_effort: low}
+      max_words: 12
+      cooldown_after_reply: [2,5]
+      typing_wpm: [40,50]
+      perception: raw
+
+   B:
+      model: openai:gpt-6-luna
+      model_settings: {reasoning_effort: low}
+      max_words: 12
+      cooldown_after_reply: [2,5]
+      typing_wpm: [40,50]
+      perception: raw
+      
+   C: human
