@@ -609,6 +609,9 @@ class Session:
                 state['waiting'] = {"present": len(self.condition.human_ids) - len(missing),
                                     "needed": len(self.condition.human_ids)}
 
+            if self.state == "starting":
+                state["starting_in"] = max(0, round(self.starts_at - time.monotonic()))
+                
             if participant in self.condition.participants and "instructions" in self.task.prompts:
                 state["instructions"] = self.task.render(
                     "instructions", **self.task.prompt_context(self.stimuli_name, participant))

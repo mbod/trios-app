@@ -64,6 +64,8 @@ START_LOCK = threading.Lock()
 JOIN_LOCK = threading.Lock()
 CLAIM_TTL_S = 60      # unused claim of seat in a session released after this time
 
+START_DELAY_S = 25    # reading time once every human seat is filled
+
 event_log = EventLog(os.environ.get('LOG_DIR', 'logs'))
 
 for room in list(event_log.active):
@@ -219,30 +221,34 @@ def create_session(room_id: str, params) -> tuple[dict, int]:
     return {"session_id": session_id, "round_order": session.order}, 200
 
 
+
+
+
+
 def maybe_start(room_id):
-    """
-    Start a waiting session once all its human participants have joined
-    """
+    """When all human seats of a waiting session are connected, count down and start"""
     session = SESSIONS.get(room_id)
     if not session or session.state != "waiting":
         return
-
     with START_LOCK:
         if session.state != "waiting":
             return
-
-        if session.missing_humans():
-            ready = False
-
-        else:
+        full = not session.missing_humans()
+        if full:
             session.state = "starting"
-            ready = True
-
-    if ready:
-        session.start()
-    else:
+            session.starts_at = time.monotonic() + START_DELAY_S
+    if not full:
         session.announce_waiting()
+        return
+    socketio.emit("starting", {"seconds": START_DELAY_S}, to=room_id)
+    socketio.start_background_task(_delayed_start, session, room_id)
 
+
+def _delayed_start(session, room_id):
+    socketio.sleep(START_DELAY_S)
+    if SESSIONS.get(room_id) is session and session.state == "starting":
+        session.start()
+        
 
 # ----
 
@@ -433,7 +439,7 @@ def admin_end_round(room_id):
 @admin_required
 def admin_end_session(room_id):
     if (s := SESSIONS.get(room_id)):
-        if s.state == "waiting":
+        if s.state in ("waiting", "starting"):
             SESSIONS.pop(room_id, None)
             socketio.emit("session_end", {"session_id": s.id, "reason": "cancelled"})
         else:

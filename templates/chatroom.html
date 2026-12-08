@@ -182,6 +182,8 @@
       let typingTimer = null;
       let isTyping = false;
 
+      let countdown = null;
+      
 
       let composeSeq=null;
 
@@ -787,6 +789,25 @@
           setText('intro-status', text);
       }
 
+
+
+
+      function showStarting(seconds) {
+          clearInterval(countdown);
+          const end = Date.now() + seconds * 1000;
+          const tick = () => {
+              const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+              const text = `Everyone's here. Starting in ${left} s. Please read the instructions.`;
+              setText('round-info', text);
+              setText('intro-status', text);
+              if (left === 0) clearInterval(countdown);
+          };
+          tick();
+          countdown = setInterval(tick, 1000);
+      }
+
+
+      
       document.getElementById('show-instructions')?.addEventListener('click', () => showIntro(true, true));
       document.getElementById('intro-close')?.addEventListener('click', () => showIntro(false, false));      
 
@@ -859,7 +880,9 @@
           if (isParticipant && s.instructions) {
               setText('intro-text', s.instructions);
               document.getElementById('show-instructions').hidden = false;
-              showIntro(Boolean(s.waiting), !s.waiting);
+
+	      const before = Boolean(s.waiting) || s.starting_in != null;
+              showIntro(before, !before);
           }
 
 	  
@@ -867,6 +890,8 @@
 	  if (s.round != null) {
 	      enterRound(s.round, s.rounds, s.materials, s.status, s.seconds_left);
 	      if (isParticipant && s.view) renderTask(s.view);
+	  } else if (s.starting_in != null) {
+	      showStarting(s.starting_in);
 	  } else if (s.waiting) {
 	      showWaiting(s.waiting);
 	  } else {
@@ -883,6 +908,7 @@
 
 	  // hide instructions if visible
 	  showIntro(false, false);
+	  clearInterval(countdown);
 	  setText('intro-status', '');
 	  
 	  if (data.clear_chat) document.getElementById('messages').replaceChildren();
@@ -921,7 +947,7 @@
       });
 
 
-
+      socketio.on('starting', st => showStarting(st.seconds));      
       socketio.on("round_start", () => setChatOpen(true));
       socketio.on("round_end", () => setChatOpen(false, "Waiting for next round..."));
       socketio.on("session_end", () => setChatOpen(false, "The session has ended"));
