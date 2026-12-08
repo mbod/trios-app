@@ -613,8 +613,11 @@ class Session:
                 state["starting_in"] = max(0, round(self.starts_at - time.monotonic()))
                 
             if participant in self.condition.participants and "instructions" in self.task.prompts:
-                state["instructions"] = self.task.render(
-                    "instructions", **self.task.prompt_context(self.stimuli_name, participant))
+                try:
+                    state["instructions"] = self.task.render(
+                        "instructions", **self.task.prompt_context(self.stimuli_name, participant))
+                except Exception as e:
+                    LOG.warning(f"instructions for {participant} not rendered: {e}")
                 
         return state
 

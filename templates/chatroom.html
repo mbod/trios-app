@@ -182,7 +182,7 @@
       let typingTimer = null;
       let isTyping = false;
 
-      let countdown = null;
+
       
 
       let composeSeq=null;
@@ -783,13 +783,14 @@
           document.getElementById('intro-close').hidden = !closable;
       }
 
+
+      let countdown = null;
+      
       function showWaiting(w) {
           const text = `Waiting for others to join: ${w.present} of ${w.needed} here`;
           setText('round-info', text);
           setText('intro-status', text);
       }
-
-
 
 
       function showStarting(seconds) {
