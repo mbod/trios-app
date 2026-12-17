@@ -10,6 +10,21 @@
 
 ---
 
+<a name="background" id="background" />
+
+### Background concepts and theory
+
+
+<img src="../documentation/img/mcgrath_table5-1_tasks.png" 
+     alt="McGrath (1982) Table 5.1 Task Types"
+/>
+
+<img src="../documentation/img/mcgrath_figure5-1_circumplex.png" 
+     alt="McGrath (1982) Figure 5.1 Task Circumplex"
+/>
+
+---
+
 <a name="tasks" id="tasks" />
 
 ### Tasks
@@ -57,3 +72,19 @@
      including possible actions
 
 
+
+
+---
+
+### Background
+
+* Key goals of the Trios Project align with classic work focused on
+  group dynamics and communication, such as that by Bales, on the
+  nature of group roles and interactions, and McGrath, on the nature
+  and range of types of tasks carried out in small groups. In the
+  selection and design of tasks, the project aims to include tasks
+  that represent the range of tasks outlined in the [Circumplex Model
+  of Group
+  Tasks](https://en.wikipedia.org/wiki/Circumplex_model_of_group_tasks).
+  
+  
