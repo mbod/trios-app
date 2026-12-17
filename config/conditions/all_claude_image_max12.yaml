@@ -1,0 +1,24 @@
+description: Pilot with three same models with image stimuli (Claude)
+seed: 42
+
+participants:
+  A:
+    model: anthropic:claude-haiku-5-5
+    silence_chance: 0.45
+    cooldown_after_reply: [0,2]
+    perception: image
+    max_words: 12
+
+  B:
+    model: anthropic:claude-haiku-5-5
+    silence_chance: 0.45
+    cooldown_after_reply: [0,2]
+    perception: image
+    max_words: 12
+    
+  C:
+    model: anthropic:claude-haiku-5-5
+    silence_chance: 0.45
+    cooldown_after_reply: [0,2]
+    perception: image
+    max_words: 12

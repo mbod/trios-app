@@ -14,3 +14,5 @@ rules:
   grid: [3, 3]
   director: A
   trial_end: all_done
+variants:
+  rotate: {director: rotate}
