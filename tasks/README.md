@@ -14,14 +14,22 @@
 
 ### Background concepts and theory
 
+The collaborative communication tasks included in the Trios Project
+are informed by a history of work in group interaction and task doing,
+particularly Hackman (1968) and later McGrath (1984).
 
-<img src="../documentation/img/mcgrath_table5-1_tasks.png" 
-     alt="McGrath (1982) Table 5.1 Task Types"
+
+McGrath (1984) proposed a typology for tasks:
+
+<img src="../documentation/img/mcgrath_table5-1_tasks.png" width="400px" 
+     alt="McGrath (1984) Table 5.1 Task Types"
 />
 
-<img src="../documentation/img/mcgrath_figure5-1_circumplex.png" 
-     alt="McGrath (1982) Figure 5.1 Task Circumplex"
+<img src="../documentation/img/mcgrath_figure5-1_circumplex.png" width="400px"
+     alt="McGrath (1984 Figure 5.1 Task Circumplex"
 />
+
+
 
 ---
 
