@@ -4,6 +4,11 @@
 
 
 <table>
+  <thead>
+	<tr>
+		<th>Participant A: DIRECTOR</th>
+		<th>Participant B: MATCHER</th>
+		<th>Participant C: MATCHER</th>
   <tbody>
      <tr>
         <td style="vertical-align: top">
@@ -15,6 +20,11 @@
 	    <td style="vertical-align: top">
 			<img src="../../documentation/img/matching_matcherC.png" width="180px"/>
 		</td>		
+	 </tr>
+	 <tr>
+		 <td>In this round A has Director role and has grid of 9 frog images. They respond to requests from the Matchers B and C to describe items in their grid.</td>
+		 <td>Matchers start with an empty grid with nine spaces and a pool of 15 candidate images. At this point, B has placed 3 images.</td>
+		 <td>Matcher 6 has placed the top two rows based on Director descriptions.</td>
 	 </tr>
  </tbody>
 </table>
