@@ -14,16 +14,45 @@
 
 ### Background concepts and theory
 
+
+* Key goals of the Trios Project align with classic work focused on
+  group dynamics and communication, such as that by Bales, on the
+  nature of group roles and interactions, and McGrath, on the nature
+  and range of types of tasks carried out in small groups. In the
+  selection and design of tasks, the project aims to include tasks
+  that represent the range of tasks outlined in the [Circumplex Model
+  of Group
+  Tasks](https://en.wikipedia.org/wiki/Circumplex_model_of_group_tasks).
+
+
+
 The collaborative communication tasks included in the Trios Project
 are informed by a history of work in group interaction and task doing,
 particularly Hackman (1968) and later McGrath (1984).
 
 
-McGrath (1984) proposed a typology for tasks:
+McGrath (1984) proposed a typology for eight types of task, grouped into four _quadrants_:
+
+* Quadrant 1 - Generative Tasks 
+  * Type 1 - _Planning tasks_
+  * Type 2 - _Creativity tasks_
+* Quadrant 2 - Choice Tasks
+  * Type 3 - _Problem tasks_
+  * Type 4 - _Decision tasks_
+* Quadrant 3 - Negotiation Tasks
+  * Type 5 - _Cognitive conflict tasks_
+  * Type 6 - _Mixed motive tasks_
+* Quadrant 4 - Execution Tasks
+  * Type 7 - _Contest tasks_
+  * Type 8 - _Performance tasks_
+
 
 <img src="../documentation/img/mcgrath_table5-1_tasks.png" width="400px" 
      alt="McGrath (1984) Table 5.1 Task Types"
 />
+
+
+
 
 <img src="../documentation/img/mcgrath_figure5-1_circumplex.png" width="400px"
      alt="McGrath (1984 Figure 5.1 Task Circumplex"
@@ -82,17 +111,5 @@ McGrath (1984) proposed a typology for tasks:
 
 
 
----
-
-### Background
-
-* Key goals of the Trios Project align with classic work focused on
-  group dynamics and communication, such as that by Bales, on the
-  nature of group roles and interactions, and McGrath, on the nature
-  and range of types of tasks carried out in small groups. In the
-  selection and design of tasks, the project aims to include tasks
-  that represent the range of tasks outlined in the [Circumplex Model
-  of Group
-  Tasks](https://en.wikipedia.org/wiki/Circumplex_model_of_group_tasks).
   
   
