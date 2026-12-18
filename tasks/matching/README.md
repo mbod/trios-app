@@ -6,9 +6,9 @@
 <table>
   <tbody>
      <tr>
-        <td><img src="../../documentation/img/matching_directorA.png" width="200px" style="vertical-align: top"/></td>
-	    <td><img src="../../documentation/img/matching_matcherB.png" width="200px" style="vertical-align: top"/></td>
-	    <td><img src="../../documentation/img/matching_matcherC.png" width="200px" style="vertical-align: top"/></td>		
+        <td style="vertical-align: top"><img src="../../documentation/img/matching_directorA.png" width="200px"/></td>
+	    <td style="vertical-align: top"><img src="../../documentation/img/matching_matcherB.png" width="200px"/></td>
+	    <td style="vertical-align: top"><img src="../../documentation/img/matching_matcherC.png" width="200px"/></td>		
 	 </tr>
  </tbody>
 </table>
