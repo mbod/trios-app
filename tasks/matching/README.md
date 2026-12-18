@@ -6,9 +6,15 @@
 <table>
   <tbody>
      <tr>
-        <td style="vertical-align: top"><img src="../../documentation/img/matching_directorA.png" width="200px"/></td>
-	    <td style="vertical-align: top"><img src="../../documentation/img/matching_matcherB.png" width="200px"/></td>
-	    <td style="vertical-align: top"><img src="../../documentation/img/matching_matcherC.png" width="200px"/></td>		
+        <td style="vertical-align: top">
+			<img src="../../documentation/img/matching_directorA.png" width="180px"/>
+		</td>
+	    <td style="vertical-align: top">
+			<img src="../../documentation/img/matching_matcherB.png" width="180px"/>
+		</td>
+	    <td style="vertical-align: top">
+			<img src="../../documentation/img/matching_matcherC.png" width="180px"/>
+		</td>		
 	 </tr>
  </tbody>
 </table>
