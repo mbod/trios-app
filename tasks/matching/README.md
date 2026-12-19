@@ -1,6 +1,8 @@
 # Matching Task
 
-
+* One member of trio functions in a Director role, responsible for
+  describing the items in their grid and responding to questions from the other two participants, who have Matcher roles.
+* Each matcher has a pool of items in random order from which they can select items to place into their grid, with the goal of matching the Director's grid.
 
 
 <table>
