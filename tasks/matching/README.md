@@ -121,9 +121,9 @@ When you think your grid matches the target, signal that you are done.
    <table>
 	   <tbody>
 		   <tr>
-			   <td><img src="stimuli/animal_ascii/f01.svg" width="130px"/></td>		 
-			   <td><img src="stimuli/animal_ascii/f02.svg" width="130px"/></td>			   
-			   <td><img src="stimuli/animal_ascii/f03.svg" width="130px"/></td>
+			   <td><img src="stimuli/animal_ascii/f01.png" width="130px"/></td>		 
+			   <td><img src="stimuli/animal_ascii/f02.png" width="130px"/></td>			   
+			   <td><img src="stimuli/animal_ascii/f03.png" width="130px"/></td>
 		   </tr>
 		   <tr>
 			   <td>Whale</td>
@@ -161,9 +161,9 @@ When you think your grid matches the target, signal that you are done.
    <table>
 	   <tbody>
 		   <tr>
-			   <td><img src="stimuli/animal_photo/f01.png" width="130px"/></td>		 
-			   <td><img src="stimuli/animal_photo/f02.png" width="130px"/></td>			   
-			   <td><img src="stimuli/animal_photo/f03.png" width="130px"/></td>
+			   <td><img src="stimuli/animal_photos/f01.png" width="130px"/></td>		 
+			   <td><img src="stimuli/animal_photos/f02.png" width="130px"/></td>			   
+			   <td><img src="stimuli/animal_photos/f03.png" width="130px"/></td>
 		   </tr>
 		   <tr>
 			   <td>Fox</td>
