@@ -82,3 +82,104 @@ When you think your grid matches the target, signal that you are done.
 
 ```
 
+
+### Task Configuration
+
+* [Task Configuration](task.yaml)
+  - Description:
+    > A director describes a target grid; matchers rebuild it from a pool of figures.
+
+  - Uses `[MatchingEngine](https://github.com/mbod/trios-app/blob/ef892c01d91d597aeffa3183fe762620b7285aaa/engine.py#L162)` to manage state of Matchers grid and card pool
+  - Actions
+	- `say`: say something in the chat
+    - `wait`: wait silently
+    - `place`: place a card in a slot
+    - `task_complete`: signal that your grid is finished
+    - `withdraw`: take back your done signal
+
+  - Default Rules
+    - `rounds` - number of rounds in a session (default: `6`)
+	- `require_answer` - does participant need to have specified answer to signal done (default: `false`)
+	- `grid` - number of rows and columns in answer grid (default: `[3, 3]`)
+	- `director` - which participant has Director role (default: `A`)
+	- `trial_end` - conditions for end of trial/round (default: `all_done`)
+	
+  - Variant Rule sets
+    - `rotate` - director role rotates among participants
+
+
+---
+
+### Stimuli
+
+1. [Animals ASCII art](stimuli/animal_ascii)
+
+   - 16 images representing animals using ASCII Art
+   
+   - Examples:
+   
+   <table>
+	   <tbody>
+		   <tr>
+			   <td><img src="stimuli/animal_ascii/f01.svg" width="130px"/></td>		 
+			   <td><img src="stimuli/animal_ascii/f02.svg" width="130px"/></td>			   
+			   <td><img src="stimuli/animal_ascii/f03.svg" width="130px"/></td>
+		   </tr>
+		   <tr>
+			   <td>Whale</td>
+			   <td>Turtle</td>
+			   <td>Frog</td>
+		   </tr>
+	   </tbody>
+   </table>
+
+
+2. [Animals with Mooney filter](stimuli/animal_mooney)
+
+   - Examples:
+   
+   <table>
+	   <tbody>
+		   <tr>
+			   <td><img src="stimuli/animal_mooney/f01.png" width="130px"/></td>		 
+			   <td><img src="stimuli/animal_mooney/f02.png" width="130px"/></td>			   
+			   <td><img src="stimuli/animal_mooney/f03.png" width="130px"/></td>
+		   </tr>
+		   <tr>
+			   <td>Fox</td>
+			   <td>Cat</td>
+			   <td>Horse</td>
+		   </tr>
+	   </tbody>
+   </table>
+
+
+3. [Photo-realistic Animals](stimuli/animal_photos)
+
+   - Examples:
+   
+   <table>
+	   <tbody>
+		   <tr>
+			   <td><img src="stimuli/animal_photo/f01.png" width="130px"/></td>		 
+			   <td><img src="stimuli/animal_photo/f02.png" width="130px"/></td>			   
+			   <td><img src="stimuli/animal_photo/f03.png" width="130px"/></td>
+		   </tr>
+		   <tr>
+			   <td>Fox</td>
+			   <td>Cat</td>
+			   <td>Horse</td>
+		   </tr>
+	   </tbody>
+   </table>
+
+
+4. [Tangram Animals](stimuli/animals_tangrams)
+
+5. [Objects ASCII art](stimuli/asciiart)
+
+6. [Assorted frogs](stimuli/frogs)
+
+7. Sprites
+
+8. [Stuffed Animals](stimuli/stuffed_animals)

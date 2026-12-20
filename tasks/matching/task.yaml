@@ -6,6 +6,7 @@ materials: svg
 actions:
   say: say something in the chat
   wait: wait silently
+  place: place a card in a slot
   task_complete: signal that your grid is finished
   withdraw: take back your done signal
 rules:

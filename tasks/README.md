@@ -20,7 +20,11 @@
 * In the selection and design of tasks, the project aims to include
   tasks that represent the range of tasks outlined in the [Circumplex
   Model of Group
-  Tasks](https://en.wikipedia.org/wiki/Circumplex_model_of_group_tasks), that cover generation, choice, negotiation and execution tasks.
+  Tasks](https://en.wikipedia.org/wiki/Circumplex_model_of_group_tasks),
+  that cover _generation_, _choice_, _negotiation_ and _execution_
+  tasks. A number of the tasks are adapation from previous research,
+  where possible in small group, particular trio contexts, or the
+  extension of dyadic tasks for trios.
 
 * See [background and theory](#background) section below for more details.
 
