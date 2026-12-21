@@ -1,22 +1,26 @@
 # Design and Architecture
 
 
-| File              | Function |
-| ----------------- | --- |
-|  agent_manager.py | |
-|  app.py           | |
-|  run.py           | |
-|                   | |
-|  agent.py         | |
-|  commands.py      | |
-|  [`config.py`](config.py)        | Class definitions for<br/><ol><li>`Condition` - composition and behavior of a specific Trio (e.g. human, specific LLM <br/><li>`AgentSettings` - model and behavior settings for LLMs in a Trio </ol>  |
-|  engine.py        | |
-|  event_log.py     | |
-|  [`llm.py`](llm.py)           | Uses `langchain` to provide interface to various LLMs, including structured output |
-|  maze.py          | |
-|  [`session.py`](session.py)       | Class to manage a trio run of a task, called a **session**|
-|  [`strategies.py`](strategies.py)    | Definition and implementation of agent turn-taking strategies<br/><li> `act_only` - each LLM step results in decision and possible action in single query <br/><li> `decide_then_act` - two stage, 1. decision -> 2. possible action |
-|  tasks.py         | |
+
+
+### 
+
+| File                             | Function                                                                                                                                                                                                                                                                                                                                 |
+|----------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| agent_manager.py                 |                                                                                                                                                                                                                                                                                                                                          |
+| app.py                           |                                                                                                                                                                                                                                                                                                                                          |
+| run.py                           |                                                                                                                                                                                                                                                                                                                                          |
+|                                  |                                                                                                                                                                                                                                                                                                                                          |
+| agent.py                         |                                                                                                                                                                                                                                                                                                                                          |
+| [`commands.py`](commands.py)     | Functions to handle task specific commands within chat messages (e.g. `/go left` in Maze tasks)                                                                                                                                                                                                                                          |
+| [`config.py`](config.py)         | Class definitions for<br/><ol><li>`Condition` - composition and behavior of a specific Trio (e.g. human, specific LLM <br/><li>`AgentSettings` - model and behavior settings for LLMs in a Trio </ol>                                                                                                                                    |
+| [`engine.py`](engine.py)         | Classes to provide task specific functionality for state, action and scoring <br/>                     <li>`ChoiceEngine` - for tasks where participants each independent information/stimuli and are making decisions (e.g. [`common_lines` task](tasks/common_lines) and [`spot_the_difference` task](tasks/spot_the_difference))</li> <li>`MatchingEngine` - used in [`matching` task](tasks/matching) where Director has answer and other participants are trying to copy it</li> <li>`MazeEngine` - used in [`maze` task](tasks/maze) to keep common state of maze and also each participants view and information</li>  |
+| [`event_log.py`](event_log.py)   | Class to handle logging (to JSONL files in [`logs`](logs) of all task activity (e.g. session and round start/end, task scoring, pariticipant messages and actions and LLM agent calls, responses and actions)                                                                                                                            |
+| [`llm.py`](llm.py)               | Uses `langchain` to provide interface to various LLMs, including structured output                                                                                                                                                                                                                                                       |
+| maze.py                          |                                                                                                                                                                                                                                                                                                                                          |
+| [`session.py`](session.py)       | Class to manage a trio run of a task, called a **session**                                                                                                                                                                                                                                                                               |
+| [`strategies.py`](strategies.py) | Definition and implementation of agent turn-taking strategies<br/><li> `act_only` - each LLM step results in decision and possible action in single query <br/><li> `decide_then_act` - two stage, 1. decision -> 2. possible action                                                                                                     |
+| tasks.py                         |                                                                                                                                                                                                                                                                                                                                          |
 
 
 
