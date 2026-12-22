@@ -1,4 +1,8 @@
 # agent_manager.py
+#
+# - manages LLM agents in specific sessions
+# - runs as a server on local port (default 5556)
+#   responding to async requests
 
 import asyncio
 import logging

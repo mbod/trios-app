@@ -1,9 +1,13 @@
 """An LLM participant in a session.
 
 Two parts:
-  - handlers (register_handlers) record what happens in the room, then queue a trigger;
-  - one loop (act_loop) takes at most one turn at a time, using the turn-taking
-    strategy named in the agent's settings (see strategies.py).
+- handlers (register_handlers) record what happens in the
+room, then queue a trigger
+
+- one loop (act_loop) takes at most one
+turn at a time, using the turn-taking strategy named in the agent's
+settings (see strategies.py).
+
 """
 
 import asyncio

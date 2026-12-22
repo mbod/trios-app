@@ -1,3 +1,14 @@
+# tasks.py
+#
+# structure and rules for definition of Tasks
+#
+# Tasks can have:
+#  - Rules
+#  - Answer specifications
+#  - Stimulus sets
+#  - Prompts
+#
+
 
 
 from pathlib import Path

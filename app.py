@@ -285,7 +285,6 @@ def end_session(room_id):
 
 
 
-#@app.route(f"{prefix.rstrip('/')}/add_agent/<agent_id>/to/<room_id>")
 @app.route("/add_agent/<agent_id>/to/<room_id>")
 def add_agent(agent_id, room_id):
     if (denied := require_admin()):
@@ -311,7 +310,7 @@ def add_agent(agent_id, room_id):
         return jsonify({"error": "Agent manager service is not running on port 5556"}), 503
 
 
-#@app.route(f"{prefix.rstrip('/')}/stop_agent/<agent_id>/from/<room_id>")
+
 @app.route("/stop_agent/<agent_id>/from/<room_id>")
 def stop_agent(agent_id, room_id):
 
