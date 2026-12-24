@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+LOG_VERSION = 1
+
 class EventLog:
     """Append-only JSONL logs: one file per trial, plus an 'untrialed' file per room."""
 
@@ -28,15 +30,26 @@ class EventLog:
     def session_exists(self, session_id):
         return (self.dir / f"{session_id}.jsonl").exists()
 
-    def start_session(self, room, session_id, meta):
+    def open_session(self, room, session_id, meta):
+        """
+        The session already exists (it may still be waiting to begin):
+        Start the log here
+        """
         with self._lock:
             path = self.dir / f"{session_id}.jsonl"
             if path.exists():
                 raise ValueError(f"session {session_id} already has a log file")
             self.active[room] = {"session_id": session_id, "round": None}
             self._save_state()
-            return self.record(room, "session_start", payload=meta)
+            return self.record(room, "session_open",
+                               payload={"log_version": LOG_VERSION, **meta})
 
+    def start_session(self, room, payload=None):
+        """
+        The session's rounds begin (after waiting/count down)
+        """
+        return self.record(room, "session_start", payload=payload)
+        
     def set_round(self, room, round_no):
         with self._lock:
             session = self.active.get(room)
@@ -95,6 +108,19 @@ class EventLog:
                     pass
         return last
 
+
+    def _jsonable(obj):
+        """
+        Last-resort encoder: logging must never fail on an odd value or error
+        """
+        if hasattr(obj, "model_dump"):
+            return obj.model_dump()
+        if isinstance(obj, (set, frozenset)):
+            return sorted(obj, key=str)
+
+        return str(obj)
+    
+    
     def record(self, room, event_type, sender=None, kind=None, payload=None):
         with self._lock:
             key = self._file_key(room)
@@ -114,5 +140,5 @@ class EventLog:
                 "payload": payload or {},
             }
             with open(path, "a") as f:
-                f.write(json.dumps(event) + "\n")
+                f.write(json.dumps(event, default=self._jsonable) + "\n")
             return event

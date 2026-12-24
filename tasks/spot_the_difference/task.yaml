@@ -28,42 +28,57 @@ materials: svg
 answer:
   choose: 6
   options:
-    sun: sun
-    cloud: cloud
-    house: house
-    balloon: balloon
-    tree: tree
-    star: star-shaped object
-    heart: heart
-    bush: bush
-    flower: flower
-    car: car
-    boat: sailing boat
-    ball: orange ball
-    triangle: triangle
-    moon: yellow circle or moon
-    kite: kite
+    alien: alien head
     apple: apple
-    fish: fish
-    chair: chair
-    clock: clock
-    key: key
-    mug: mug
-    butterfly: butterfly
-    book: book
-    lamp: lamp
-    football: football
-    rocket: rocket
-    planet: planet
-    cactus: cactus
-    tent: tent
-    bird: bird
-    mushroom: mushroom
+    arrow: arrow
+    ball: orange ball
+    balloon: balloon
+    bell: bell
     bicycle: bicycle
-    cupcake: cupcake
-    leaf: leaf
+    bird: bird
+    boat: sailing boat
+    bolt: lightning bolt
+    book: book
+    bush: bush
+    butterfly: butterfly
+    cactus: cactus
+    car: car
     castle: castle
+    chair: chair
+    circle: circle
+    clock: clock
+    cloud: cloud
+    cross: cross
+    cupcake: cupcake
+    diamond: diamond
+    donut: donut
+    drop: raindrop
     drum: drum
+    egg: fried egg
+    fish: fish
+    flower: flower
+    football: football
+    heart: heart
+    hex: hexagon
+    house: house
+    key: key
+    kite: kite
+    lamp: lamp
+    leaf: leaf
+    moon: moon
+    mug: mug
+    mushroom: mushroom
+    pine: pine tree
+    planet: planet
+    rocket: rocket
+    shell: seashell
+    square: square
+    star: star-shaped object
+    sun: sun
+    tent: tent
+    tree: tree
+    triangle: triangle
+    umbrella: umbrella    
 
 rules:
    order: shuffled

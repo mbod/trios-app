@@ -15,8 +15,10 @@ import base64
 import hashlib
 import logging
 import random
+import json
 import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 import socketio
 from pydantic import BaseModel, Field
@@ -33,6 +35,17 @@ CALL_TIMEOUT_S = 60
 RETRY_ATTEMPTS = 3
 RETRY_BASE_DELAY_S = 1.0
 RETRY_BUDGET_S = 20
+
+
+def _dump_message(raw) -> dict | str:
+    """
+    Serialize everything the provider returns as plain data
+    """
+    try:
+        return raw.model_dump(exclude_node=True)
+    except Exception:
+        return str(raw)
+    
 
 
 
@@ -637,7 +650,7 @@ class Agent:
             self.trace(stage="gate", outcome="stale_round", context_seq=context_seq, turn_id=turn_id)
             return False
 
-        self.trace(stage="typing", outcome="sent", context_seq=context_seq,
+        self.trace(stage="typing", outcome="sent", context_seq=context_seq, turn_id=turn_id,
                    typed_s=round(typed_s,1), heard_while_typing=self.last_seq - seq_before)
     
         
@@ -672,7 +685,14 @@ class Agent:
         """Call a structured model with retries; trace every attempt."""
         base = {"stage": stage, "context_seq": self.last_seq,
                 "history_len": len(self.history), "instruction": instruction,
-                "turn_id": turn_id}
+                "turn_id": turn_id,
+                "message_sha256": hashlib.sha256(
+                    json.dumps(messages, sort_keys=True, default=str).encode()).hexdigest(),
+                "metrials_sha256": hashlib.sha256(
+                    json.dumps(self.materials_message, sort_keys=True, default=str).encode()
+                    ).hexdigest() if self.materials_message else None,
+                "materials_file": self.image_file
+                }
         
         messages = [{"role": "system", "content": self.prompt},
                     *(self.history if use_history else []),
@@ -693,6 +713,7 @@ class Agent:
                     self.trace(**base, outcome="timeout", attempt=attempt, queue_ms=queue_ms)
                     return None
                 started = time.monotonic()
+                started_at = datetime.now(timezone.utc).isoformat()
                 error = None
                 try:
                     async with asyncio.timeout(min(CALL_TIMEOUT_S, remaining)):
@@ -706,9 +727,11 @@ class Agent:
                 except Exception as e:
                     error = e
                 latency_ms = ms(started)
+                ended_at = datetime.now(timezone.utc).isoformat()
             # --- slot released: retries and back-off happen without holding it ---
 
-            timing = {"attempt": attempt, "queue_ms": queue_ms, "latency_ms": latency_ms}
+            timing = {"attempt": attempt, "queue_ms": queue_ms, "latency_ms": latency_ms,
+                      "started_at": started_at, "ended_at": ended_at}
             if error == "timeout":
                 self.trace(**base, **timing, outcome="timeout")
                 continue
@@ -725,11 +748,12 @@ class Agent:
             raw = result["raw"]
             meta = getattr(raw, "response_metadata", None) or {}
             details = {**timing, "usage": getattr(raw, "usage_metadata", None),
-                       "model_reported": meta.get("model_name") or meta.get("model")}
+                       "model_reported": meta.get("model_name") or meta.get("model"),
+                       "raw": _dump_message(raw)}
             if result["parsing_error"]:
                 self.trace(**base, **details, outcome="parse_error",
-                           error=str(result["parsing_error"])[:500],
-                           raw=str(getattr(raw, "content", ""))[:2000])
+                           error=str(result["parsing_error"])[:500])
+
                 return None
             parsed = result["parsed"]
             self.trace(**base, **details, outcome="ok", result=parsed.model_dump())

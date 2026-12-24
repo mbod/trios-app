@@ -132,32 +132,42 @@ class Session:
 
         return [h for h in self.condition.human_ids if h not in present]
 
-
-    def start(self):
-
-        # session has began so move state from "waiting" to "running"
-        self.state = "running"
-        
-        event = self.log.start_session(self.room, self.id, {
+    def open_log(self):
+        """
+        Called when the session is created, will add waiting period to log
+        """
+        return self.log.open_session(self.room, self.id, {
             **self.meta,
             "condition": self.condition.model_dump(),
             "task": self.task.defn.name,
             "stimuli": self.stimuli_name,
             "variant": self.variant,
             "overrides": self.overrides,
+            "rule_warnings": self.rule_warnings,
             "rules": self.rules.model_dump(),
             "round_order": self.order,
             "packages": {name: _version(name) for name in KEY_PACKAGES},
             "templates": {
                 name: {"file": str(Path(t.filename).relative_to(TASK_DIR)),
                        "sha": hashlib.sha256(Path(t.filename).read_bytes()).hexdigest()[:12]}
+
                        for name, t in ((n, self.task.env.get_template(f))
                                        for n, f in self.task.prompt_files().items())
-            },
+                },
             "code": code_version()
-        })
+         })
+                
 
-        self.socketio.emit("session_start",
+    
+    def start(self, how: str = "immediate"):
+
+        # session has began so move state from "waiting" to "running"
+        self.state = "running"
+        
+        event = self.log.start_session(self.room, {"how": how,
+                                                   "missing_humans": self.missing_humans()})
+
+        self.socketio.emit("session_start", 
                            {"session_id": self.id,
                             "rounds": len(self.order),
                             "answer_format": self.task.defn.answer.model_dump() if self.task.defn.answer else None,
@@ -238,9 +248,8 @@ class Session:
             self.calls = {}
 
         self.log.set_round(self.room, number)
-        event = self.log.record(self.room, "round_start",
-                        payload={"round": number, "round_id": round_id,
-                                 "materials": materials })
+        event = self.log.record(self.room, "round_start", payload=payload)
+        
 
         self.socketio.emit("round_start", {
             "round": number, "of": len(self.order), "round_id": round_id,

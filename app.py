@@ -213,6 +213,7 @@ def create_session(room_id: str, params) -> tuple[dict, int]:
             return {"error": f"waiting for human participants: {missing}"}, 409
         
         SESSIONS[room_id] = session
+        session.open_log()
 
     if missing:
         session.announce_waiting()
@@ -247,7 +248,7 @@ def maybe_start(room_id):
 def _delayed_start(session, room_id):
     socketio.sleep(START_DELAY_S)
     if SESSIONS.get(room_id) is session and session.state == "starting":
-        session.start()
+        session.start(how="countdown")
         
 
 # ----
@@ -440,7 +441,9 @@ def admin_end_session(room_id):
     if (s := SESSIONS.get(room_id)):
         if s.state in ("waiting", "starting"):
             SESSIONS.pop(room_id, None)
+            event_log.end_session(room_id, payload={"reason": "cancelled"})
             socketio.emit("session_end", {"session_id": s.id, "reason": "cancelled"})
+            flash(f"Cancelled waiting session in {room_id}")
         else:
             s.request_end_session()
             flash(f"Ending session in {room_id}")
